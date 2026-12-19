@@ -1,3 +1,8 @@
+# setup.sh records USE_DOMAIN in .env. Domain installs need the Compose
+# "domain" profile so every stack command includes the Caddy HTTPS proxy.
+USE_DOMAIN_SETTING := $(shell sed -n 's/^USE_DOMAIN=//p' .env 2>/dev/null | tail -n 1 | tr -d '\r"')
+COMPOSE := docker compose$(if $(filter 1,$(USE_DOMAIN_SETTING)), --profile domain)
+
 help:
 	@printf '  %-20s %s\n' \
 	  'help' 'Show development commands' \
@@ -20,22 +25,22 @@ setup:
 	bash setup.sh
 
 dev:
-	docker compose up
+	$(COMPOSE) up
 
 up:
-	docker compose up -d
+	$(COMPOSE) up -d
 
 down:
-	docker compose down
+	$(COMPOSE) down
 
 logs:
-	docker compose logs -f
+	$(COMPOSE) logs -f
 
 logs-api:
-	docker compose logs -f api
+	$(COMPOSE) logs -f api
 
 logs-editor:
-	docker compose logs -f editor
+	$(COMPOSE) logs -f editor
 
 logs-asterisk: logs-api
 
@@ -43,19 +48,19 @@ restart:
 	@case "$$SERVICE" in \
 	  ''|-*|*[!a-zA-Z0-9_.-]*) printf '%s\n' 'Usage: make restart SERVICE=api' >&2; exit 1 ;; \
 	esac
-	docker compose restart "$$SERVICE"
+	$(COMPOSE) restart "$$SERVICE"
 
 shell-api:
-	docker compose exec api bash
+	$(COMPOSE) exec api bash
 
 db:
-	docker compose exec mariadb sh -c 'exec mariadb -u "$$MARIADB_USER" -p "$$MARIADB_DATABASE"'
+	$(COMPOSE) exec mariadb sh -c 'exec mariadb -u "$$MARIADB_USER" -p "$$MARIADB_DATABASE"'
 
 clean:
 	@printf '%s\n' 'WARNING: This permanently deletes all Compose volumes, including databases and recordings.'; \
 	printf 'Type yes to continue: '; \
 	if IFS= read -r answer && [ "$$answer" = yes ]; then \
-	  docker compose down -v; \
+	  $(COMPOSE) down -v; \
 	else \
 	  printf '%s\n' 'Cancelled.'; \
 	fi

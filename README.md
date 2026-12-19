@@ -55,7 +55,7 @@ Then:
 
 ## Development commands
 
-Install Make to use these optional shortcuts from the repository root. Run `make` or `make help` to list them without starting Docker.
+Install Make to use these optional shortcuts from the repository root. Run `make` or `make help` to list them without starting Docker. When `.env` contains `USE_DOMAIN=1` from `make setup`, the stack commands add `--profile domain` so the Caddy HTTPS proxy starts and stops with the rest of the stack. Direct IP installs run without a profile.
 
 | Command | Description |
 |---|---|
