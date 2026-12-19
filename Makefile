@@ -1,7 +1,10 @@
 # setup.sh records USE_DOMAIN in .env. Domain installs need the Compose
 # "domain" profile so every stack command includes the Caddy HTTPS proxy.
-USE_DOMAIN_SETTING := $(shell sed -n 's/^USE_DOMAIN=//p' .env 2>/dev/null | tail -n 1 | tr -d '\r"')
-COMPOSE := docker compose$(if $(filter 1,$(USE_DOMAIN_SETTING)), --profile domain)
+# Expand at recipe time: a preceding setup target may have rewritten .env.
+DOMAIN_PROFILE = $(shell awk '/^[[:space:]]*USE_DOMAIN[[:space:]]*=/ { \
+    sub(/^[^=]*=/, ""); enabled = $$0 ~ /^[[:space:]]*(1|"1"|\0471\047)([[:space:]]+\043.*)?[[:space:]]*$$/ \
+  } END { if (enabled) print "--profile domain" }' .env 2>/dev/null)
+COMPOSE = docker compose $(DOMAIN_PROFILE)
 
 help:
 	@printf '  %-20s %s\n' \
@@ -60,7 +63,7 @@ clean:
 	@printf '%s\n' 'WARNING: This permanently deletes all Compose volumes, including databases and recordings.'; \
 	printf 'Type yes to continue: '; \
 	if IFS= read -r answer && [ "$$answer" = yes ]; then \
-	  $(COMPOSE) down -v; \
+	  docker compose --profile '*' down -v; \
 	else \
 	  printf '%s\n' 'Cancelled.'; \
 	fi

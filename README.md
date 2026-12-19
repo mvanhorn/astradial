@@ -55,7 +55,7 @@ Then:
 
 ## Development commands
 
-Install Make to use these optional shortcuts from the repository root. Run `make` or `make help` to list them without starting Docker. When `.env` contains `USE_DOMAIN=1` from `make setup`, the stack commands add `--profile domain` so the Caddy HTTPS proxy starts and stops with the rest of the stack. Direct IP installs run without a profile.
+Install Make to use these optional shortcuts from the repository root. Run `make` or `make help` to list them without starting Docker. When `.env` contains `USE_DOMAIN=1` from `make setup`, the stack commands add `--profile domain` so the Caddy HTTPS proxy starts and stops with the rest of the stack. Direct IP installs run without a profile for normal stack commands.
 
 | Command | Description |
 |---|---|
@@ -69,7 +69,7 @@ Install Make to use these optional shortcuts from the repository root. Run `make
 | `make restart SERVICE=api` | Restart one service. Replace `api` with the desired Compose service name. |
 | `make shell-api` | Open Bash in the `api` container. |
 | `make db` | Connect to the configured MariaDB database as its configured user. Enter the password when prompted. |
-| `make clean` | Remove the stack and its volumes after confirmation. |
+| `make clean` | Remove all profiles and their volumes after confirmation, including Caddy data even if domain mode is now off. |
 
 **Warning: Typing `yes` at the `make clean` prompt permanently deletes Compose volumes, including databases and call recordings.** Use `make down` to keep your data.
 
