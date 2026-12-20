@@ -249,16 +249,25 @@ export default function CallsPage() {
   const [queueList, setQueueList] = useState<PbxQueue[]>([]);
   const [didList, setDidList] = useState<PbxDid[]>([]);
   useEffect(() => {
-    pbxUsers.list().then(setUserList).catch(() => {});
-    pbxQueues.list().then(setQueueList).catch(() => {});
+    // Drop lists loaded under another identity and wait for the session
+    // token to match this org before loading users, queues and DIDs.
+    setUserList([]);
+    setQueueList([]);
+    setDidList([]);
+    if (!orgReady) return;
+    let active = true;
+    pbxUsers.list().then((v) => { if (active) setUserList(v); }).catch(() => {});
+    pbxQueues.list().then((v) => { if (active) setQueueList(v); }).catch(() => {});
     pbxDids.list().then((dids) => {
+      if (!active) return;
       setDidList(dids.filter((d) => d.status === "active"));
       // Set default caller ID to first active DID
       if (dids.length > 0) {
         setCallForm((f) => ({ ...f, caller_id: dids[0].number }));
       }
     }).catch(() => {});
-  }, []);
+    return () => { active = false; };
+  }, [orgId, orgReady]);
 
   // Hard gate for the "AI Handled" badge: only emit it if the org
   // actually has an AI agent configured somewhere — either a user
