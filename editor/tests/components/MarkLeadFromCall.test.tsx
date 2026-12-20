@@ -24,7 +24,7 @@ const inbound = { direction: "inbound", from_number: "+916382136190", to_number:
 const outbound = { direction: "outbound", from_number: "1009", to_number: "+1 (415) 555-0101" };
 
 function openDialog(log = inbound) {
-  render(<MarkLeadFromCall log={log} resolver={resolver} />);
+  render(<MarkLeadFromCall orgId="org-a" log={log} resolver={resolver} />);
   fireEvent.click(screen.getByRole("button", { name: "Mark as lead" }));
   return screen.getByLabelText("First name");
 }
@@ -54,7 +54,7 @@ describe("MarkLeadFromCall", () => {
     expect(submit).toBeDisabled();
     fireEvent.click(submit);
     expect(create).toHaveBeenCalledTimes(1);
-    expect(create).toHaveBeenCalledWith({ first_name: "Ada", phone, lead_source: "phone", lead_status: "new" });
+    expect(create).toHaveBeenCalledWith({ first_name: "Ada", phone, lead_source: "phone", lead_status: "new" }, "org-a");
     expect(showToast).not.toHaveBeenCalled();
     finish();
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -76,7 +76,7 @@ describe("MarkLeadFromCall", () => {
     { ...inbound, from_number: "5550100" },
     { ...outbound, to_number: "5550100" },
   ])("hides the action for $direction $from_number to $to_number", (log) => {
-    render(<MarkLeadFromCall log={log} resolver={resolver} />);
+    render(<MarkLeadFromCall orgId="org-a" log={log} resolver={resolver} />);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
@@ -89,7 +89,7 @@ describe("MarkLeadFromCall", () => {
 
   it("hides the action for agents", () => {
     localStorage.setItem("user_role", "agent");
-    render(<MarkLeadFromCall log={inbound} resolver={resolver} />);
+    render(<MarkLeadFromCall orgId="org-a" log={inbound} resolver={resolver} />);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 

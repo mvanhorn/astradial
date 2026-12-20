@@ -241,7 +241,8 @@ export default function CallsPage() {
     historyRequest.current++;
     setLogs([]);
     setHistoryOrgId(null);
-    setHistoryLoading(true);
+    setTotalPages(0);
+    setHistoryLoading(false);
   }, [orgId, orgReady, directionFilter, statusFilter, dateFrom, dateTo, pageSize]);
   const historyIsCurrent = orgReady && historyOrgId === orgId;
 
@@ -762,7 +763,7 @@ export default function CallsPage() {
                 <SelectItem value="100">100</SelectItem>
               </SelectContent>
             </Select>
-            <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs ml-auto" onClick={() => loadHistory(page)} disabled={historyLoading}>
+            <Button variant="outline" size="sm" className="h-8 gap-1.5 text-xs ml-auto" onClick={() => orgReady ? loadHistory(page) : window.location.reload()} disabled={orgReady && historyLoading}>
               <RefreshCw className={`h-3.5 w-3.5 ${historyLoading ? "animate-spin" : ""}`} />
               Refresh
             </Button>
@@ -784,7 +785,11 @@ export default function CallsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody className="overflow-auto">
-                {historyLoading ? (
+                {!orgReady ? (
+                  <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                    <span role="alert">Call history needs a session for this organization. Refresh or sign in again.</span>
+                  </TableCell></TableRow>
+                ) : historyLoading ? (
                   <TableSkeleton cols={8} />
                 ) : logs.length === 0 ? (
                   <TableRow><TableCell colSpan={8} className="text-center py-8 text-muted-foreground">No call records</TableCell></TableRow>
@@ -1009,7 +1014,7 @@ export default function CallsPage() {
                             })()}
                           </div>
 
-                          {contactsMap && historyIsCurrent && <MarkLeadFromCall log={log} resolver={resolver} />}
+                          {contactsMap && historyIsCurrent && <MarkLeadFromCall orgId={orgId} log={log} resolver={resolver} />}
 
                           {journeyLoading ? (
                             <p className="text-sm text-muted-foreground">Loading call journey…</p>

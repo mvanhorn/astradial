@@ -13,11 +13,12 @@ import { contacts } from "@/lib/crm/client";
 import type { CallHistoryItem } from "@/lib/pbx/client";
 
 interface Props {
+  orgId: string;
   log: Pick<CallHistoryItem, "direction" | "from_number" | "to_number">;
   resolver: ContactResolver;
 }
 
-export function MarkLeadFromCall({ log, resolver }: Props) {
+export function MarkLeadFromCall({ orgId, log, resolver }: Props) {
   const role = typeof window !== "undefined" ? localStorage.getItem("user_role") : null;
   if (role && !["owner", "admin", "manager"].includes(role)) return null;
 
@@ -27,10 +28,10 @@ export function MarkLeadFromCall({ log, resolver }: Props) {
   // Unmatched labels and short extensions also resolve as external.
   if (kind !== "external" || !/^\+?\d{7,15}$/.test(raw.replace(/[ ().-]/g, ""))) return null;
 
-  return <LeadDialog key={raw} phone={raw} />;
+  return <LeadDialog key={`${orgId}:${raw}`} orgId={orgId} phone={raw} />;
 }
 
-function LeadDialog({ phone }: { phone: string }) {
+function LeadDialog({ orgId, phone }: { orgId: string; phone: string }) {
   const nameId = useId();
   const [open, setOpen] = useState(false);
   const [firstName, setFirstName] = useState("");
@@ -55,7 +56,7 @@ function LeadDialog({ phone }: { phone: string }) {
         phone,
         lead_source: "phone",
         lead_status: "new",
-      });
+      }, orgId);
       setOpen(false);
       showToast("Lead created", "success");
     } catch (err) {
